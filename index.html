@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImageShrink – Free Image Compressor & Converter</title>
+  <meta name="description" content="Compress and convert images online for free. Supports JPEG, PNG, GIF, BMP, TIFF, WebP. No upload to server — 100% private." />
+
+  <!-- Google AdSense placeholder — replace ca-pub-XXXXXX with your real publisher ID -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+
+    :root {
+      --bg: #0d0d0f;
+      --surface: #16161a;
+      --card: #1e1e24;
+      --border: #2a2a35;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --green: #22d3a5;
+      --text: #e8e8f0;
+      --muted: #8888a0;
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(13,13,15,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .logo { font-size: 1.3rem; font-weight: 900; color: var(--accent2); letter-spacing: -0.5px; }
+    .logo span { color: var(--green); }
+    .nav-tag { font-size: 0.72rem; background: var(--accent); color: #fff; padding: 3px 9px; border-radius: 20px; font-weight: 600; }
+
+    /* ── AD BANNER SLOT ── */
+    .ad-banner {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      text-align: center;
+      padding: 14px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 64px 20px 40px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--accent2) 0%, var(--green) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 14px;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    /* ── MAIN CARD ── */
+    .main-card {
+      max-width: 760px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+
+    /* ── DROP ZONE ── */
+    .drop-zone {
+      border: 2px dashed var(--accent);
+      border-radius: var(--radius);
+      padding: 56px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      background: var(--surface);
+      position: relative;
+    }
+    .drop-zone.dragover {
+      background: rgba(108,99,255,0.08);
+      border-color: var(--accent2);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .drop-icon { font-size: 3rem; margin-bottom: 12px; }
+    .drop-zone h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .drop-zone p { color: var(--muted); font-size: 0.85rem; }
+
+    /* ── OPTIONS ── */
+    .options-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-top: 20px;
+      display: none;
+    }
+    .options-panel.visible { display: block; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media(max-width:560px) { .options-grid { grid-template-columns: 1fr; } }
+
+    label.opt-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    select, input[type="range"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus { border-color: var(--accent); }
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+      height: 6px;
+      margin-top: 6px;
+    }
+    .quality-val {
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    /* ── FILE LIST ── */
+    .file-list {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .file-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+    .file-thumb {
+      width: 48px; height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-meta { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+    .file-status { font-size: 0.75rem; color: var(--green); font-weight: 600; }
+    .remove-btn {
+      background: none; border: none; color: var(--muted);
+      cursor: pointer; font-size: 1.1rem; padding: 4px;
+      border-radius: 6px; transition: color 0.15s;
+    }
+    .remove-btn:hover { color: #ff6b6b; }
+
+    /* ── PROGRESS ── */
+    .progress-bar-wrap {
+      height: 4px; background: var(--border);
+      border-radius: 2px; margin-top: 10px; overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 2px; width: 0%; transition: width 0.3s;
+    }
+
+    /* ── ACTION BUTTONS ── */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1; min-width: 140px;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── RESULTS ── */
+    .results-panel {
+      display: none;
+      margin-top: 22px;
+    }
+    .results-panel.visible { display: block; }
+    .result-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .result-thumb {
+      width: 56px; height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .result-info { flex: 1; min-width: 0; }
+    .result-name { font-weight: 700; }
+    .result-savings { font-size: 0.78rem; color: var(--green); font-weight: 600; margin-top: 3px; }
+    .result-sizes { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .download-btn {
+      background: var(--green);
+      color: #0d0d0f;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .download-btn:hover { opacity: 0.85; }
+
+    /* ── FEATURES ── */
+    .features {
+      max-width: 760px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .feat-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .feat-card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 6px; }
+    .feat-card p { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── AD SIDEBAR SECTION ── */
+    .ad-inline {
+      max-width: 760px;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+    }
+    .ad-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- ── TOP AD BANNER ── -->
+<div class="ad-banner">
+  📢 Advertisement — Replace this with your Google AdSense leaderboard (728×90)
+  <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto"></ins> -->
+</div>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="logo">Image<span>Shrink</span></div>
+  <span class="nav-tag">100% Free</span>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <h1>Compress &amp; Convert<br>Images Instantly</h1>
+  <p>No upload to any server. Everything happens in your browser — fast, private, and completely free.</p>
+  <div class="badge-row">
+    <span class="badge">JPEG</span>
+    <span class="badge">PNG</span>
+    <span class="badge">GIF</span>
+    <span class="badge">BMP</span>
+    <span class="badge">TIFF</span>
+    <span class="badge">WebP</span>
+    <span class="badge">PDF (image→PDF)</span>
+  </div>
+</div>
+
+<!-- ── MAIN TOOL CARD ── -->
+<div class="main-card">
+
+  <!-- Drop Zone -->
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" accept="image/*" multiple />
+    <div class="drop-icon">🖼️</div>
+    <h2>Drop images here or click to upload</h2>
+    <p>Supports JPEG, PNG, GIF, BMP, TIFF, WebP — up to 20 files at once</p>
+  </div>
+
+  <!-- Options Panel -->
+  <div class="options-panel" id="optionsPanel">
+    <div class="options-grid">
+      <div>
+        <label class="opt-label">Convert to format</label>
+        <select id="outputFormat">
+          <option value="same">Keep original format</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/png">PNG</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/gif">GIF</option>
+          <option value="image/bmp">BMP</option>
+          <option value="pdf">PDF (image → PDF)</option>
+        </select>
+      </div>
+      <div>
+        <label class="opt-label">Quality: <span id="qualityLabel" style="color:var(--green)">82%</span></label>
+        <input type="range" id="quality" min="10" max="100" value="82" />
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);margin-top:4px;">
+          <span>Smaller file</span><span>Higher quality</span>
+        </div>
+      </div>
+      <div>
+        <label class="opt-label">Resize width (px, optional)</label>
+        <input type="number" id="resizeWidth" placeholder="e.g. 1280 — leave blank to keep"
+          style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-family:inherit;font-size:0.9rem;outline:none;" />
+      </div>
+      <div>
+        <label class="opt-label">Resize height (px, optional)</label>
+        <input type="number" id="resizeHeight" placeholder="Leave blank to auto-scale"
+          style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-family:inherit;font-size:0.9rem;outline:none;" />
+      </div>
+    </div>
+
+    <!-- File List -->
+    <div class="file-list" id="fileList"></div>
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+      <div class="progress-bar-inner" id="progressBar"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-row">
+      <button class="btn btn-primary" id="processBtn">⚡ Compress &amp; Convert</button>
+      <button class="btn btn-secondary" id="clearBtn">✕ Clear All</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-panel" id="resultsPanel">
+    <div style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">
+      ✅ Done — Download your files
+    </div>
+    <div id="resultsList"></div>
+    <button class="btn btn-primary" id="downloadAllBtn" style="width:100%;margin-top:6px;">
+      ⬇ Download All as ZIP
+    </button>
+  </div>
+
+</div>
+
+<!-- ── MID-PAGE AD ── -->
+<div class="ad-inline">
+  <div class="ad-box">
+    📢 Advertisement — Replace with AdSense rectangle (300×250 or 336×280)<br>
+    <!-- <ins class="adsbygoogle" style="display:inline-block;width:336px;height:280px" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX"></ins> -->
+  </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<div class="features">
+  <div class="feat-card">
+    <div class="feat-icon">🔒</div>
+    <h3>100% Private</h3>
+    <p>Images never leave your device. All processing happens in your browser.</p>
+  </div>
+  <div class="feat-card">
+    <div class="feat-icon">⚡</div>
+    <h3>Lightning Fast</h3>
+    <p>No server round-trips. Compress 20 images in seconds.</p>
+  </div>
+  <div class="feat-card">
+    <div class="feat-icon">🆓</div>
+    <h3>Completely Free</h3>
+    <p>No sign-up, no watermark, no limits on how much you use it.</p>
+  </div>
+  <div class="feat-card">
+    <div class="feat-icon">🔄</div>
+    <h3>Format Conversion</h3>
+    <p>Convert between JPEG, PNG, WebP, BMP, GIF and even PDF.</p>
+  </div>
+</div>
+
+<!-- ── FOOTER AD ── -->
+<div class="ad-inline">
+  <div class="ad-box">
+    📢 Advertisement — Replace with AdSense leaderboard (728×90)<br>
+    <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto"></ins> -->
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>© 2025 ImageShrink — Free online image compressor &amp; converter</p>
+  <p style="margin-top:6px;"><a href="#">Privacy Policy</a> · <a href="#">Terms</a> · <a href="#">Contact</a></p>
+</footer>
+
+<!-- ── JSZip for "Download All" ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+  // ── STATE ──
+  let files = [];
+  let results = [];
+
+  const dropZone    = document.getElementById('dropZone');
+  const fileInput   = document.getElementById('fileInput');
+  const optionsPanel= document.getElementById('optionsPanel');
+  const fileList    = document.getElementById('fileList');
+  const processBtn  = document.getElementById('processBtn');
+  const clearBtn    = document.getElementById('clearBtn');
+  const resultsPanel= document.getElementById('resultsPanel');
+  const resultsList = document.getElementById('resultsList');
+  const progressWrap= document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const downloadAllBtn = document.getElementById('downloadAllBtn');
+  const qualitySlider  = document.getElementById('quality');
+  const qualityLabel   = document.getElementById('qualityLabel');
+
+  qualitySlider.addEventListener('input', () => {
+    qualityLabel.textContent = qualitySlider.value + '%';
+  });
+
+  // ── DRAG & DROP ──
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('dragover');
+    handleFiles([...e.dataTransfer.files]);
+  });
+  fileInput.addEventListener('change', () => handleFiles([...fileInput.files]));
+
+  function handleFiles(newFiles) {
+    const imageFiles = newFiles.filter(f => f.type.startsWith('image/'));
+    files.push(...imageFiles);
+    renderFileList();
+    optionsPanel.classList.add('visible');
+    resultsPanel.classList.remove('visible');
+    results = [];
+  }
+
+  function renderFileList() {
+    fileList.innerHTML = '';
+    files.forEach((file, i) => {
+      const url = URL.createObjectURL(file);
+      const div = document.createElement('div');
+      div.className = 'file-item';
+      div.innerHTML = `
+        <img class="file-thumb" src="${url}" alt="" />
+        <div class="file-info">
+          <div class="file-name">${file.name}</div>
+          <div class="file-meta">${formatBytes(file.size)} · ${file.type || 'unknown'}</div>
+        </div>
+        <button class="remove-btn" data-index="${i}" title="Remove">✕</button>
+      `;
+      fileList.appendChild(div);
+    });
+    fileList.querySelectorAll('.remove-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        files.splice(Number(btn.dataset.index), 1);
+        renderFileList();
+        if (files.length === 0) optionsPanel.classList.remove('visible');
+      });
+    });
+  }
+
+  clearBtn.addEventListener('click', () => {
+    files = []; results = [];
+    renderFileList();
+    optionsPanel.classList.remove('visible');
+    resultsPanel.classList.remove('visible');
+    fileInput.value = '';
+  });
+
+  // ── PROCESS ──
+  processBtn.addEventListener('click', async () => {
+    if (files.length === 0) return;
+    processBtn.disabled = true;
+    results = [];
+    resultsList.innerHTML = '';
+    progressWrap.style.display = 'block';
+    progressBar.style.width = '0%';
+
+    const format  = document.getElementById('outputFormat').value;
+    const quality = Number(qualitySlider.value) / 100;
+    const rw      = parseInt(document.getElementById('resizeWidth').value) || null;
+    const rh      = parseInt(document.getElementById('resizeHeight').value) || null;
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      try {
+        const result = await processImage(file, format, quality, rw, rh);
+        results.push(result);
+        renderResult(result);
+      } catch(e) {
+        console.error(e);
+      }
+      progressBar.style.width = ((i + 1) / files.length * 100) + '%';
+    }
+
+    processBtn.disabled = false;
+    resultsPanel.classList.add('visible');
+    setTimeout(() => { progressWrap.style.display = 'none'; }, 600);
+  });
+
+  async function processImage(file, format, quality, rw, rh) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+
+        // Resize logic
+        if (rw && rh) { w = rw; h = rh; }
+        else if (rw)  { h = Math.round(img.height * rw / img.width); w = rw; }
+        else if (rh)  { w = Math.round(img.width * rh / img.height); h = rh; }
+
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Determine MIME
+        let mime = file.type;
+        if (format !== 'same' && format !== 'pdf') mime = format;
+        if (format === 'pdf') mime = 'image/jpeg';
+
+        const ext = mimeToExt(mime);
+        const baseName = file.name.replace(/\.[^.]+$/, '');
+        const outName = format === 'pdf' ? baseName + '.pdf' : baseName + '.' + ext;
+
+        canvas.toBlob(blob => {
+          if (!blob) return reject('Canvas toBlob failed');
+          if (format === 'pdf') {
+            imageToPDF(blob, w, h).then(pdfBlob => {
+              resolve({ name: outName, blob: pdfBlob, origSize: file.size, mime: 'application/pdf' });
+            });
+          } else {
+            resolve({ name: outName, blob, origSize: file.size, mime });
+          }
+        }, mime, quality);
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  // ── SIMPLE IMAGE→PDF (no external lib, uses data URI + PDF structure) ──
+  async function imageToPDF(imgBlob, w, h) {
+    return new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const b64 = reader.result.split(',')[1];
+        // A4-ish scale
+        const scale = Math.min(595 / w, 842 / h);
+        const pw = Math.round(w * scale), ph = Math.round(h * scale);
+        const x = Math.round((595 - pw) / 2), y = Math.round((842 - ph) / 2);
+
+        const pdf = `%PDF-1.4
+1 0 obj<</Type /Catalog /Pages 2 0 R>>endobj
+2 0 obj<</Type /Pages /Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type /Page /Parent 2 0 R /MediaBox[0 0 595 842]
+/Contents 4 0 R /Resources<</XObject<</Im0 5 0 R>>>>>>endobj
+4 0 obj<</Length 42>>
+stream
+q ${pw} 0 0 ${ph} ${x} ${y} cm /Im0 Do Q
+endstream
+endobj
+5 0 obj<</Type /XObject /Subtype /Image /Width ${w} /Height ${h}
+/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode
+/Length ${Math.ceil(b64.length * 0.75)}>>
+stream
+${atob(b64)}
+endstream
+endobj
+xref
+0 6
+trailer<</Size 6/Root 1 0 R>>
+startxref 0
+%%EOF`;
+        const blob = new Blob([pdf], { type: 'application/pdf' });
+        resolve(blob);
+      };
+      reader.readAsDataURL(imgBlob);
+    });
+  }
+
+  function renderResult(r) {
+    const saved = r.origSize - r.blob.size;
+    const pct   = Math.round(saved / r.origSize * 100);
+    const url   = URL.createObjectURL(r.blob);
+    const div   = document.createElement('div');
+    div.className = 'result-item';
+    const isImg = r.mime.startsWith('image/');
+    div.innerHTML = `
+      ${isImg ? `<img class="result-thumb" src="${url}" alt="" />` : `<div class="result-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--border);font-size:1.5rem;">📄</div>`}
+      <div class="result-info">
+        <div class="result-name">${r.name}</div>
+        <div class="result-savings">${pct > 0 ? '↓ ' + pct + '% smaller' : '✓ Converted'}</div>
+        <div class="result-sizes">${formatBytes(r.origSize)} → ${formatBytes(r.blob.size)}</div>
+      </div>
+      <a href="${url}" download="${r.name}" class="download-btn">⬇ Save</a>
+    `;
+    resultsList.appendChild(div);
+  }
+
+  // ── DOWNLOAD ALL AS ZIP ──
+  downloadAllBtn.addEventListener('click', async () => {
+    if (results.length === 0) return;
+    downloadAllBtn.textContent = '⏳ Zipping...';
+    downloadAllBtn.disabled = true;
+    const zip = new JSZip();
+    for (const r of results) {
+      zip.file(r.name, r.blob);
+    }
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zipBlob);
+    a.download = 'imageshrink-output.zip';
+    a.click();
+    downloadAllBtn.textContent = '⬇ Download All as ZIP';
+    downloadAllBtn.disabled = false;
+  });
+
+  // ── HELPERS ──
+  function formatBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+  function mimeToExt(mime) {
+    const m = { 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/bmp':'bmp','image/tiff':'tiff' };
+    return m[mime] || 'jpg';
+  }
+</script>
+</body>
+</html>
